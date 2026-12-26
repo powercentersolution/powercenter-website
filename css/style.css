@@ -1208,6 +1208,28 @@ textarea:focus-visible {
     }
 }
 
+.footer-social-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-social-link--tiktok:hover {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.social-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.social-card__icon--tiktok {
+  background-color: var(--color-primary);
+}
+
 /* =========================================
    Text Selection Identity
    ========================================= */
