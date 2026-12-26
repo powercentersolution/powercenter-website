@@ -1209,27 +1209,35 @@ textarea:focus-visible {
 }
 
 .footer-social-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
 }
 
-.footer-social-link--tiktok:hover {
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
+.site-footer .footer-social-link.footer-social-link--tiktok,
+.footer-social-link.footer-social-link--tiktok {
+    background-color: var(--color-primary-light);
+    border-color: var(--color-border-dark);
+    color: #ffffff;
+}
+
+.site-footer .footer-social-link.footer-social-link--tiktok:hover,
+.footer-social-link.footer-social-link--tiktok:focus-visible {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #ffffff;
 }
 
 .social-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
 }
 
 .social-card__icon--tiktok {
-  background-color: var(--color-primary);
+    background-color: var(--color-primary);
 }
-
 /* =========================================
    Text Selection Identity
    ========================================= */
