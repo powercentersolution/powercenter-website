@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!catalogGrid || !brandSelect || !capacitySelect) return;
 
     // Optimised WebP copies live next to the original PNG files
-    const toWebp = (name, suffix = '') => name.replace(/\.png$/i, `${suffix}.webp`);
+    const toWebp = (name, suffix = '') => name.replace(/\.(png|webp)$/i, `${suffix}.webp`);
 
     // Populate Brand Filter
     brands.forEach((b) => {
@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Populate Capacity Filter uniquely & sorted numerically
-    const capacities = [...new Set(items.map((i) => i.capacity))].sort(
+    const capacities = [...new Set(items.map((i) => i.capacity).filter(Boolean))].sort(
         (a, b) => parseInt(a, 10) - parseInt(b, 10)
     );
     capacities.forEach((cap) => {
@@ -63,7 +63,9 @@ document.addEventListener('DOMContentLoaded', () => {
             `مرحباً Power Center، أرغب في الاستفسار عن (${safeType}) لمولد:`,
             `الماركة: ${safeBrand}`,
             `القدرة: ${safeCapacity}`,
-            `الموديل: ${safeModel}`
+            `الموديل: ${safeModel}`,
+            // يحدد المعدة عندما لا تكون الماركة أو القدرة مؤكدة
+            ...(item.title ? [`المعدة: ${item.title}`] : [])
         ].join('\n');
 
         return `https://wa.me/${COMPANY_WHATSAPP}?text=${encodeURIComponent(text)}`;
@@ -87,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const openSpecsModal = (item) => {
         if (!modal || !modalBody || !modalTitle) return;
         const s = item.specifications || {};
-        modalTitle.textContent = `${item.brandLabel} — ${item.capacityLabel}`;
+        modalTitle.textContent = item.title || `${item.brandLabel} — ${item.capacityLabel}`;
 
         const rows = [
             ['الشركة المصنعة', s.manufacturer],
@@ -117,13 +119,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 : `<p class="modal-note">لا توجد Datasheet موثقة متاحة علنياً لهذه المجموعة — يُرجى التواصل للاستفسار.</p>`;
 
         modalBody.innerHTML = `
+      ${item.description ? `<p class="modal-note">${item.description}</p>` : ''}
       <p class="modal-note">المواصفات الفنية المعروضة مرجعية للتحقق ولا تغني عن تأكيد الموديل الفعلي مع الشركة.</p>
       <table class="specs-table">
         <tbody>
           ${rows
                 .map(
                     ([k, v]) =>
-                        `<tr><th>${k}</th><td class="ltr-text">${v || 'يُرجى التواصل للاستفسار'}</td></tr>`
+                        `<tr><th>${k}</th><td class="${item.title && /[\u0600-\u06FF]/.test(v || '') ? '' : 'ltr-text'}">${v || 'يُرجى التواصل للاستفسار'}</td></tr>`
                 )
                 .join('')}
         </tbody>
@@ -217,11 +220,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const card = document.createElement('article');
             card.className = 'product-card';
 
+            const itemName = item.title || `${item.brandLabel} ${item.capacityLabel}`;
+
             const thumbsHtml = item.images
                 .map(
                     (imgName, i) => `
-          <button type="button" class="gallery-thumb ${i === 0 ? 'is-active' : ''}" data-index="${i}" aria-label="صورة ${i + 1} لـ ${item.brandLabel} ${item.capacityLabel}">
-            <img src="${item.basePath}${toWebp(imgName, '-thumb')}" alt="${item.brandLabel} ${item.capacityLabel} - زاوية ${i + 1}" width="80" height="60" loading="lazy">
+          <button type="button" class="gallery-thumb ${i === 0 ? 'is-active' : ''}" data-index="${i}" aria-label="صورة ${i + 1} لـ ${itemName}">
+            <img src="${item.basePath}${toWebp(imgName, '-thumb')}" alt="${itemName} - زاوية ${i + 1}" width="80" height="60" loading="lazy">
           </button>`
                 )
                 .join('');
@@ -236,17 +241,17 @@ document.addEventListener('DOMContentLoaded', () => {
             card.innerHTML = `
         <div class="product-media product-gallery">
           <span class="product-badge">${item.availability}</span>
-          <img class="gallery-main-img" src="${item.basePath}${toWebp(item.images[0])}" alt="صور فعلية لمولد ${item.brandLabel} قدرة ${item.capacityLabel} من أرض الواقع" width="600" height="800" ${idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>
+          <img class="gallery-main-img" src="${item.basePath}${toWebp(item.images[0])}" alt="${item.imageAlt || `صور فعلية لمولد ${item.brandLabel} قدرة ${item.capacityLabel} من أرض الواقع`}" width="600" height="800" ${idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>
           ${multiControls}
         </div>
         ${item.images.length > 1 ? `<div class="gallery-thumbs">${thumbsHtml}</div>` : ''}
         <div class="product-body">
           <span class="product-category">${item.photoNote}</span>
-          <h2 class="product-title"><span class="ltr-text">${item.brandLabel}</span> — <span class="ltr-text">${item.capacityLabel}</span></h2>
+          <h2 class="product-title">${item.title || `<span class="ltr-text">${item.brandLabel}</span> — <span class="ltr-text">${item.capacityLabel}</span>`}</h2>
           <ul class="product-specs">
             <li><span>الموديل:</span><strong>${item.model}</strong></li>
-            <li><span>القدرة الأساسية:</span><strong class="ltr-text">${item.specifications.primePowerKva}</strong></li>
-            <li><span>القدرة الاحتياطية:</span><strong class="ltr-text">${item.specifications.standbyPowerKva}</strong></li>
+            <li><span>القدرة الأساسية:</span><strong class="${item.title ? '' : 'ltr-text'}">${item.specifications.primePowerKva}</strong></li>
+            <li><span>القدرة الاحتياطية:</span><strong class="${item.title ? '' : 'ltr-text'}">${item.specifications.standbyPowerKva}</strong></li>
           </ul>
           <div class="product-actions product-actions--catalog">
             <a href="${buildWaUrl(item, 'شراء')}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">استفسر عن الشراء</a>
